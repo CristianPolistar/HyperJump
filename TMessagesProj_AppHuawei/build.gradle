@@ -28,6 +28,19 @@ dependencies {
     implementation 'com.huawei.hms:location:6.4.0.300'
 }
 
+def signingSecrets = new Properties()
+def signingSecretsFile = rootProject.file("signing-secrets.properties")
+
+if (signingSecretsFile.exists()) {
+    signingSecretsFile.withInputStream { stream ->
+        signingSecrets.load(stream)
+    }
+}
+
+def releaseStorePassword = signingSecrets.getProperty("RELEASE_STORE_PASSWORD")
+def releaseKeyAlias = signingSecrets.getProperty("RELEASE_KEY_ALIAS")
+def releaseKeyPassword = signingSecrets.getProperty("RELEASE_KEY_PASSWORD")
+
 android {
     compileSdkVersion 35
     buildToolsVersion '35.0.0'
@@ -36,11 +49,6 @@ android {
 
     sourceSets.main.jniLibs.srcDirs = ['../TMessagesProj/jni/']
 
-    lintOptions {
-        disable 'MissingTranslation'
-        disable 'ExtraTranslation'
-        disable 'BlockedPrivateApi'
-    }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -51,17 +59,21 @@ android {
 
     signingConfigs {
         debug {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
+            storeFile file("../TMessagesProj/config/debug.keystore")
+            storePassword "android"
+            keyAlias "AndroidDebugKey"
+            keyPassword "android"
         }
 
         release {
+            if (!releaseStorePassword || !releaseKeyAlias || !releaseKeyPassword) {
+                throw new GradleException("Missing release signing secrets in signing-secrets.properties")
+            }
+
             storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
+            storePassword releaseStorePassword
+            keyAlias releaseKeyAlias
+            keyPassword releaseKeyPassword
         }
     }
 
@@ -153,10 +165,11 @@ android {
         buildConfig = true
     }
     namespace 'org.telegram.messenger.huawei'
-
-    lintOptions {
+    lint {
         checkReleaseBuilds false
+        disable 'MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi'
     }
+
 }
 
 apply plugin: 'com.google.gms.google-services'
