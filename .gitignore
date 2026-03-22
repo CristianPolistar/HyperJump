@@ -3,7 +3,6 @@
 build/
 obj/
 *.iml
-local.properties
 TMessagesProj/.cxx/
 TMessagesProj/jniLibs/
 TMessagesProj/jniRes/
@@ -15,14 +14,22 @@ TMessagesProj/jniRes/
 Thumbs.db
 *.jks
 *.keystore
+
+#properties files for build.gradle with private and secrets
 signing-secrets.properties
+local.properties
+
+#secrets keystore files
 TMessagesProj/config/debug.keystore
 TMessagesProj/config/release.keystore
-TMessagesProj_App/google-services.json
-TMessagesProj/afat/
-TMessagesProj_App/afat/
-TMessagesProj_AppHockeyApp/afat/
-TMessagesProj_AppStandalone/afat/
-TMessagesProj_AppHuawei/afat/
-TMessagesProj_AppTests/afat/
-local.properties
+
+#Firebase configs
+**/google-services.json
+
+#Builde files
+#TMessagesProj/afat/
+#TMessagesProj_App/afat/
+#TMessagesProj_AppHockeyApp/afat/
+#TMessagesProj_AppStandalone/afat/
+#TMessagesProj_AppHuawei/afat/
+#TMessagesProj_AppTests/afat/
